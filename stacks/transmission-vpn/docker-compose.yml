@@ -1,0 +1,53 @@
+name: transmission-vpn
+
+# Transmission + OpenVPN in a single all-in-one container
+# (haugene/transmission-openvpn). The VPN client and the torrent client
+# live in the same container: if the tunnel drops, the built-in kill
+# switch stops Transmission from reaching the internet directly.
+#
+# Prefer a separate VPN gateway container that other apps can share?
+# See the gluetun-vpn stack in this repo instead — same idea, modular.
+
+services:
+  transmission-vpn:
+    image: haugene/transmission-openvpn:latest
+    container_name: transmission_vpn
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - TZ=${TZ:-Etc/UTC}
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      # --- OpenVPN provider (see .env.example) ---
+      - OPENVPN_PROVIDER=${OPENVPN_PROVIDER:?Set OPENVPN_PROVIDER in .env}
+      - OPENVPN_USERNAME=${OPENVPN_USERNAME:?Set OPENVPN_USERNAME in .env}
+      - OPENVPN_PASSWORD=${OPENVPN_PASSWORD:?Set OPENVPN_PASSWORD in .env}
+      # Optional: a specific provider config name (without .ovpn);
+      # leave empty in .env to use the provider default:
+      - OPENVPN_CONFIG=${OPENVPN_CONFIG:-}
+      # Your LAN subnet — required so the Web UI stays reachable from
+      # your network while the tunnel is up:
+      - LOCAL_NETWORK=${LOCAL_NETWORK:-192.168.1.0/24}
+      # --- Transmission settings ---
+      - TRANSMISSION_DOWNLOAD_DIR=/data/downloads
+      - TRANSMISSION_INCOMPLETE_DIR=/data/incomplete
+      - TRANSMISSION_WATCH_DIR=/data/watch
+      # Optional Web UI credentials (recommended — set in .env):
+      - TRANSMISSION_RPC_USERNAME=${TRANSMISSION_RPC_USERNAME:-}
+      - TRANSMISSION_RPC_PASSWORD=${TRANSMISSION_RPC_PASSWORD:-}
+    volumes:
+      - ${APPDATA_PATH:-/opt/appdata}/transmission-vpn:/config
+      # Same shared media layout as the other stacks:
+      # downloads / incomplete / watch folders live under /data
+      - ${MEDIA_PATH:-/opt/media}:/data
+    ports:
+      # Transmission Web UI / RPC
+      - "${TRANSMISSION_PORT:-9091}:9091"
+    # NOTE: no peer port is published here — peer connections go through
+    # the VPN tunnel, not your router. Incoming connectability depends on
+    # your VPN provider's port forwarding (see README).
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
