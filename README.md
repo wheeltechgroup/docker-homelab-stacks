@@ -1,0 +1,59 @@
+# Docker Homelab Stacks
+
+Generic, ready-to-adapt Docker Compose templates for common homelab services, published by [Wheel Tech Group](https://wheeltechgroup.us). These are **templates, not anyone's production configuration** — every path, port, and setting is a variable or a placeholder for you to set.
+
+## Stacks included
+
+| Stack | What it does | Web UI port (default) |
+| --- | --- | --- |
+| [Portainer](stacks/portainer/) | Web UI for managing Docker containers, images, volumes, and stacks | 9443 (HTTPS) |
+| [UpSnap](stacks/upsnap/) | Wake-on-LAN dashboard for waking, pinging, and shutting down devices on your network | 8090 |
+| [Watchtower](stacks/watchtower/) | Automatically updates containers you explicitly opt in with a label | — (no UI) |
+| [Media Management](stacks/media-management/) | Radarr (movies), Sonarr (TV), Seerr (requests), and Tautulli (Plex statistics) in one stack | 7878 / 8989 / 5055 / 8181 |
+
+More stacks may be added over time.
+
+## Before you start
+
+You need:
+
+- A Linux host (a NAS, mini-PC, Raspberry Pi, or VM all work) with Docker Engine and the Docker Compose plugin installed
+- A user ID / group ID that owns your appdata and media folders — find yours with `id`
+- A place to store application data (the examples use `/opt/appdata` — change it to wherever you keep yours)
+
+## Quick start (any stack)
+
+```bash
+cd stacks/<stack-name>
+cp .env.example .env
+# Edit .env and set your own paths, IDs, timezone, and ports
+docker compose up -d
+```
+
+Then open the stack's web UI at `http://<your-host>:<port>` (Portainer uses `https://`).
+
+## Conventions used in every stack
+
+- **Nothing personal is hardcoded.** Paths, user/group IDs, timezone, and host ports all come from the stack's `.env` file.
+- `APPDATA_PATH` — where application configuration/data lives on your host (example: `/opt/appdata`)
+- `PUID` / `PGID` — the user/group the containers should run as (not applicable to Seerr, which always runs as UID 1000 — see its README)
+- `TZ` — your timezone (example: `America/New_York`)
+- `restart: unless-stopped` on every service
+- Services include the label `com.centurylinklabs.watchtower.enable=true`. If you run the Watchtower template in its default opt-in mode, labeled containers update automatically. **Remove the label from any service you do not want auto-updated.**
+- Image tags use `latest` (or a major-version pin where the upstream project recommends one) so Watchtower-style updates work. If you prefer pinned versions, replace the tag and update manually.
+
+## Security notes — read this
+
+- Several of these tools are powerful. **Portainer and Watchtower mount the Docker socket, which is effectively root access to the host.** Only run them on a trusted network, never expose them directly to the internet, and put a properly secured reverse proxy or VPN in front of any remote access.
+- The default port bindings publish on all host interfaces so the templates work out of the box on a LAN. If your host is not on a trusted network, bind ports to localhost instead (for example `127.0.0.1:7878:7878`) and access them through a reverse proxy or VPN.
+- UpSnap uses host networking because Wake-on-LAN broadcasts require it. Keep it on your LAN only.
+- Never commit a real `.env` file or any file containing passwords, API keys, or tokens. The included `.gitignore` already excludes `.env`.
+- Change default credentials and enable authentication in each app immediately after first launch.
+
+## Support
+
+These templates are provided as-is, with no guarantee of support. If you find a problem with a template itself, GitHub Issues are welcome. If you'd like hands-on help setting up or reviewing your own Docker / self-hosted environment, Wheel Tech Group offers remote project help — see [wheeltechgroup.us](https://wheeltechgroup.us) or email **sales@wheeltechgroup.us**.
+
+## License
+
+MIT — see [LICENSE](LICENSE). Use them, modify them, share them.
