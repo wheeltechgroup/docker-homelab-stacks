@@ -13,6 +13,10 @@ Generic, ready-to-adapt Docker Compose templates for common homelab services, pu
 | [Plex](stacks/plex/) | Plex Media Server (LinuxServer image, host networking) | 32400 |
 | [Nextcloud](stacks/nextcloud/) | Private file sync and sharing — Nextcloud with PostgreSQL, Redis, and a cron container | 8080 |
 | [Immich](stacks/immich/) | Self-hosted photo/video backup and management (server, machine learning, Postgres, Valkey) | 2283 |
+| [Prowlarr](stacks/prowlarr/) | Indexer manager that syncs torrent/Usenet indexers into Radarr and Sonarr | 9696 |
+| [qBittorrent](stacks/qbittorrent/) | Torrent client with a web UI, downloads aligned with the media stack layout | 8080 |
+| [Uptime Kuma](stacks/uptime-kuma/) | Uptime monitoring, alerts, and status pages for your services | 3001 |
+| [Homarr](stacks/homarr/) | Customizable homelab dashboard / start page with integrations | 7575 |
 
 Most services carry the Watchtower opt-in label and update automatically if you run the Watchtower stack. **Nextcloud and Immich are the deliberate exceptions** — no label, because both need version-aware manual upgrades. Their READMEs explain why.
 
