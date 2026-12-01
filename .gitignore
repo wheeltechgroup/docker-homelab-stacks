@@ -1,0 +1,20 @@
+# Never commit real environment files or secrets
+.env
+*.env
+!.env.example
+
+# Local application data, if you run a stack from inside this repo
+data/
+appdata/
+
+# OS / editor noise
+.DS_Store
+*.swp
+
+
+
+
+
+
+
+
