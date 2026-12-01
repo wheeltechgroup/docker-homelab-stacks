@@ -33,7 +33,7 @@ Then set the default save path to `/data/downloads` (Tools → Options → Downl
 
 **This template does not route traffic through a VPN.** Torrent traffic is visible to your internet provider, and your public IP address is visible to every peer in a swarm. Most people who run a torrent client at home route it through a VPN service with a kill switch, so traffic stops if the VPN drops.
 
-Wiring a VPN into a Compose stack (for example a gluetun sidecar that this container shares a network with) is a deliberate, more advanced setup and is intentionally not baked into this template — get that working and verified (check the exit IP from inside the client) before downloading anything. And only download content you own or otherwise have the right to download.
+For a VPN-routed setup, use one of this repo's VPN stacks instead: [Gluetun VPN](../gluetun-vpn/) (a VPN gateway with this same client routed through it) or [Transmission VPN](../transmission-vpn/) (Transmission with built-in OpenVPN). Whichever route you take, verify the exit IP from inside the client before downloading anything. And only download content you own or otherwise have the right to download.
 
 ## Security notes
 
