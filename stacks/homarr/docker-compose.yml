@@ -1,0 +1,23 @@
+name: homarr
+
+services:
+  homarr:
+    image: ghcr.io/homarr-labs/homarr:latest
+    container_name: homarr
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Etc/UTC}
+      # Required: a 64-character hex secret used to encrypt integration
+      # credentials stored by Homarr. Generate it yourself (see .env.example)
+      # and keep it stable — changing it later makes stored secrets unreadable.
+      - SECRET_ENCRYPTION_KEY=${SECRET_ENCRYPTION_KEY:?Set SECRET_ENCRYPTION_KEY in .env — see .env.example}
+    volumes:
+      - ${APPDATA_PATH:-/opt/appdata}/homarr/appdata:/appdata
+      # Optional: Docker integration (lets Homarr display and control your
+      # containers). The Docker socket is effectively root access to the
+      # host — only uncomment if you understand and accept that:
+      # - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "${HOMARR_PORT:-7575}:7575"
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
