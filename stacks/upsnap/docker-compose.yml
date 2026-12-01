@@ -1,0 +1,29 @@
+name: upsnap
+
+services:
+  upsnap:
+    # Images are also published to Docker Hub as seriousm4x/upsnap.
+    # The major-version tag avoids surprise breaking changes.
+    image: ghcr.io/seriousm4x/upsnap:5
+    container_name: upsnap
+    restart: unless-stopped
+    # Host networking is required so Wake-on-LAN magic packets and the
+    # network scan work. With host networking there is no ports: section —
+    # UpSnap listens on the host's port 8090 by default.
+    network_mode: host
+    cap_add:
+      - NET_RAW # Required for privileged ping and the network device scan
+    cap_drop:
+      - ALL
+    environment:
+      - TZ=${TZ:-Etc/UTC}
+      # Subnet UpSnap scans for devices. Set this to YOUR LAN subnet:
+      - UPSNAP_SCAN_RANGE=${UPSNAP_SCAN_RANGE:-192.168.1.0/24}
+      # Optional settings (uncomment to use):
+      # - UPSNAP_HTTP_LISTEN=0.0.0.0:8090  # Change the listen port
+      # - UPSNAP_INTERVAL=@every 30s       # How often devices are pinged
+      # - UPSNAP_WEBSITE_TITLE=UpSnap      # Custom page title
+    volumes:
+      - ${APPDATA_PATH:-/opt/appdata}/upsnap:/app/pb_data
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
