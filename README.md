@@ -57,3 +57,5 @@ These templates are provided as-is, with no guarantee of support. If you find a 
 ## License
 
 MIT — see [LICENSE](LICENSE). Use them, modify them, share them.
+
+The MIT license applies only to the templates and documentation in this repository. The container images these templates reference are third-party projects, published and licensed separately by their respective creators; this repository does not distribute them.
