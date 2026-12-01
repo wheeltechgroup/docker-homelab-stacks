@@ -1,0 +1,16 @@
+name: uptime-kuma
+
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Etc/UTC}
+    volumes:
+      # All monitors, history, and settings live here
+      - ${APPDATA_PATH:-/opt/appdata}/uptime-kuma:/app/data
+    ports:
+      - "${UPTIME_KUMA_PORT:-3001}:3001"
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
