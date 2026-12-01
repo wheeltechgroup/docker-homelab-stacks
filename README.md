@@ -17,6 +17,8 @@ Generic, ready-to-adapt Docker Compose templates for common homelab services, pu
 | [qBittorrent](stacks/qbittorrent/) | Torrent client with a web UI, downloads aligned with the media stack layout | 8080 |
 | [Uptime Kuma](stacks/uptime-kuma/) | Uptime monitoring, alerts, and status pages for your services | 3001 |
 | [Homarr](stacks/homarr/) | Customizable homelab dashboard / start page with integrations | 7575 |
+| [Gluetun VPN](stacks/gluetun-vpn/) | VPN gateway with kill switch (Gluetun) + qBittorrent routed through it | 8080 |
+| [Transmission VPN](stacks/transmission-vpn/) | Transmission torrent client with built-in OpenVPN, all-in-one | 9091 |
 
 Most services carry the Watchtower opt-in label and update automatically if you run the Watchtower stack. **Nextcloud and Immich are the deliberate exceptions** — no label, because both need version-aware manual upgrades. Their READMEs explain why.
 
