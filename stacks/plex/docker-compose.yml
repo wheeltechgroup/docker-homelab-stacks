@@ -1,0 +1,33 @@
+name: plex
+
+services:
+  plex:
+    image: lscr.io/linuxserver/plex:latest
+    container_name: plex
+    restart: unless-stopped
+    # Host networking is the recommended setup for Plex: it makes server
+    # discovery (GDM/DLNA) and remote access work without publishing a
+    # long list of ports. Plex listens on the host's port 32400.
+    network_mode: host
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
+      - VERSION=docker
+      # Optional first-run claim token (from https://www.plex.tv/claim,
+      # valid for a few minutes). Set it in .env only for the first start,
+      # then remove it:
+      # - PLEX_CLAIM=${PLEX_CLAIM}
+    volumes:
+      - ${APPDATA_PATH:-/opt/appdata}/plex:/config
+      # Your media library. Add :ro at the end if Plex should never
+      # be able to modify or delete media files:
+      - ${MEDIA_PATH:-/opt/media}:/data
+      # Optional scratch space for transcoding (uncomment to use):
+      # - ${APPDATA_PATH:-/opt/appdata}/plex/transcode:/transcode
+    # Optional: Intel Quick Sync / VAAPI hardware transcoding.
+    # Uncomment if your host has an Intel iGPU and you have a Plex Pass:
+    # devices:
+    #   - /dev/dri:/dev/dri
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
