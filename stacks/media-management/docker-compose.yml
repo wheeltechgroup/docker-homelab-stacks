@@ -1,0 +1,90 @@
+name: media-management
+
+# Media management stack:
+#   Radarr   — movie library management        (port 7878)
+#   Sonarr   — TV library management           (port 8989)
+#   Seerr    — media request portal            (port 5055)
+#   Tautulli — Plex usage statistics/monitoring (port 8181)
+#
+# This stack manages and monitors a media library. It does not include a
+# media server (Plex/Jellyfin) or a download client — connect the ones
+# you already run from each app's settings.
+
+services:
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
+    volumes:
+      - ${APPDATA_PATH:-/opt/appdata}/radarr:/config
+      # Mount the SAME media root into Radarr and Sonarr (see README —
+      # a single shared /data mount is what makes hardlinks work).
+      - ${MEDIA_PATH:-/opt/media}:/data
+    ports:
+      - "${RADARR_PORT:-7878}:7878"
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
+    volumes:
+      - ${APPDATA_PATH:-/opt/appdata}/sonarr:/config
+      - ${MEDIA_PATH:-/opt/media}:/data
+    ports:
+      - "${SONARR_PORT:-8989}:8989"
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  seerr:
+    # Seerr is the unified successor to Overseerr and Jellyseerr.
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    restart: unless-stopped
+    init: true # Required — the image does not ship its own init process
+    environment:
+      - LOG_LEVEL=${SEERR_LOG_LEVEL:-info}
+      - TZ=${TZ:-Etc/UTC}
+      - PORT=5055
+    volumes:
+      # Seerr always runs as UID 1000 (the "node" user) and ignores
+      # PUID/PGID. The host folder must be writable by UID 1000:
+      #   sudo chown -R 1000:1000 ${APPDATA_PATH}/seerr
+      - ${APPDATA_PATH:-/opt/appdata}/seerr:/app/config
+    ports:
+      - "${SEERR_PORT:-5055}:5055"
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1
+      start_period: 20s
+      timeout: 3s
+      interval: 15s
+      retries: 3
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  tautulli:
+    image: ghcr.io/tautulli/tautulli:latest
+    container_name: tautulli
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
+    volumes:
+      - ${APPDATA_PATH:-/opt/appdata}/tautulli:/config
+      # Optional: lets Tautulli's built-in viewer read your Plex logs.
+      # Point it at your own Plex log folder and uncomment:
+      # - ${PLEX_LOGS_PATH}:/plex_logs:ro
+    ports:
+      - "${TAUTULLI_PORT:-8181}:8181"
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
