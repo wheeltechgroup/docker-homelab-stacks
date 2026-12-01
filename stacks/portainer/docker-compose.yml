@@ -1,0 +1,23 @@
+name: portainer
+
+services:
+  portainer:
+    image: portainer/portainer-ce:lts
+    container_name: portainer
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Etc/UTC}
+    ports:
+      - "${PORTAINER_HTTPS_PORT:-9443}:9443"
+      # Port 8000 is only needed for Portainer Edge Agent tunnels.
+      # Uncomment it only if you use Edge Agents:
+      # - "${PORTAINER_EDGE_PORT:-8000}:8000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+volumes:
+  portainer_data:
+    name: portainer_data
