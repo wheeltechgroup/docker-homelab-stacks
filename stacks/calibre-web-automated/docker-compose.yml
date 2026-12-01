@@ -1,0 +1,27 @@
+name: calibre-web-automated
+
+services:
+  calibre-web-automated:
+    image: crocodilestick/calibre-web-automated:latest
+    container_name: calibre-web-automated
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:-1000}
+      - PGID=${PGID:-1000}
+      - TZ=${TZ:-Etc/UTC}
+    volumes:
+      - ${APPDATA_PATH:-/opt/appdata}/calibre-web-automated:/config
+      # INGEST folder: drop book files here and CWA imports them into the
+      # library automatically (converting formats per your settings).
+      # ⚠️ Files in this folder are DELETED after processing — it is a
+      # drop zone, not storage. Never keep your only copy here.
+      - ${APPDATA_PATH:-/opt/appdata}/calibre-web-automated/ingest:/cwa-book-ingest
+      # Your Calibre library (contains metadata.db). If the folder is
+      # empty, CWA creates a new library in it on first run.
+      # Keep this on a LOCAL disk — Calibre's SQLite database does not
+      # tolerate network shares (NFS/SMB) well.
+      - ${LIBRARY_PATH:-/opt/library}:/calibre-library
+    ports:
+      - "${CWA_PORT:-8083}:8083"
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
