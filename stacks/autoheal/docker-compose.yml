@@ -1,0 +1,24 @@
+name: autoheal
+
+services:
+  autoheal:
+    image: willfarrell/autoheal:latest
+    container_name: autoheal
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Etc/UTC}
+      # Only containers carrying the label "autoheal=true" are monitored.
+      # (Set AUTOHEAL_CONTAINER_LABEL=all to monitor every container that
+      # has a healthcheck — not recommended, see README.)
+      - AUTOHEAL_CONTAINER_LABEL=${AUTOHEAL_CONTAINER_LABEL:-autoheal}
+      # Seconds between health sweeps
+      - AUTOHEAL_INTERVAL=${AUTOHEAL_INTERVAL:-5}
+      # Grace period after a container starts before it can be restarted
+      - AUTOHEAL_START_PERIOD=${AUTOHEAL_START_PERIOD:-0}
+    volumes:
+      # Required: Autoheal manages containers through the Docker socket.
+      # That is effectively root access to the host — see README.
+      - /var/run/docker.sock:/var/run/docker.sock
+    # No ports — Autoheal has no web UI. Watch it with: docker logs autoheal
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
