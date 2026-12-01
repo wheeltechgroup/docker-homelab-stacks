@@ -1,0 +1,30 @@
+name: watchtower
+
+services:
+  watchtower:
+    # Maintained fork of Watchtower. The original containrrr/watchtower
+    # project is archived/unmaintained — do not use that image.
+    image: nickfedor/watchtower:latest
+    container_name: watchtower
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Etc/UTC}
+      # Opt-in mode: ONLY containers carrying the label
+      # "com.centurylinklabs.watchtower.enable=true" are monitored/updated.
+      # This is the safe default — Watchtower will not touch anything else.
+      - WATCHTOWER_LABEL_ENABLE=${WATCHTOWER_LABEL_ENABLE:-true}
+      # Check once a day at 04:00 (6-field cron: second minute hour day month weekday)
+      - WATCHTOWER_SCHEDULE=${WATCHTOWER_SCHEDULE:-0 0 4 * * *}
+      # Remove old images after a successful update
+      - WATCHTOWER_CLEANUP=${WATCHTOWER_CLEANUP:-true}
+      # Optional: notifications via Shoutrrr (Discord, Telegram, email, 100+ services).
+      # Uncomment and set a URL in .env to enable:
+      # - WATCHTOWER_NOTIFICATION_URL=${WATCHTOWER_NOTIFICATION_URL}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Only needed if you pull images from private registries and have run
+      # "docker login" on the host:
+      # - ${DOCKER_CONFIG_PATH:-/root/.docker/config.json}:/config.json:ro
+    labels:
+      # Watchtower updates itself, too
+      - "com.centurylinklabs.watchtower.enable=true"
