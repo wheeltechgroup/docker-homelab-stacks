@@ -10,6 +10,11 @@ Generic, ready-to-adapt Docker Compose templates for common homelab services, pu
 | [UpSnap](stacks/upsnap/) | Wake-on-LAN dashboard for waking, pinging, and shutting down devices on your network | 8090 |
 | [Watchtower](stacks/watchtower/) | Automatically updates containers you explicitly opt in with a label | — (no UI) |
 | [Media Management](stacks/media-management/) | Radarr (movies), Sonarr (TV), Seerr (requests), and Tautulli (Plex statistics) in one stack | 7878 / 8989 / 5055 / 8181 |
+| [Plex](stacks/plex/) | Plex Media Server (LinuxServer image, host networking) | 32400 |
+| [Nextcloud](stacks/nextcloud/) | Private file sync and sharing — Nextcloud with PostgreSQL, Redis, and a cron container | 8080 |
+| [Immich](stacks/immich/) | Self-hosted photo/video backup and management (server, machine learning, Postgres, Valkey) | 2283 |
+
+Most services carry the Watchtower opt-in label and update automatically if you run the Watchtower stack. **Nextcloud and Immich are the deliberate exceptions** — no label, because both need version-aware manual upgrades. Their READMEs explain why.
 
 More stacks may be added over time.
 
