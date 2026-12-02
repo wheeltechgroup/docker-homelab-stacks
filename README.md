@@ -66,7 +66,7 @@ Then open the stack's web UI at `http://<your-host>:<port>` (Portainer uses `htt
 
 ## Support
 
-These templates are provided as-is, with no guarantee of support. If you find a problem with a template itself, GitHub Issues are welcome. If you'd like hands-on help setting up or reviewing your own Docker / self-hosted environment, Wheel Tech Group offers remote project help — see [wheeltechgroup.us](https://wheeltechgroup.us) or email **sales@wheeltechgroup.us**.
+These templates are provided as-is, with no guarantee of support. If you find a problem with a template itself, GitHub Issues are welcome. If you'd like hands-on help setting up or reviewing your own Docker / self-hosted environment, Wheel Tech Group offers remote project-based consulting — see [wheeltechgroup.us](https://wheeltechgroup.us) or email **sales@wheeltechgroup.us**.
 
 ## License
 
