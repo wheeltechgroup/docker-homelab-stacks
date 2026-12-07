@@ -1,0 +1,47 @@
+name: home-assistant
+
+# Home Assistant Container (official image) — Home Assistant Core only.
+#
+# NOTE on updates: Home Assistant ships a new release every month and
+# breaking changes are common. This service deliberately does NOT carry
+# a Watchtower auto-update label — upgrade deliberately, after a
+# backup, and read the release notes first (see README).
+#
+# NOTE on networking: Home Assistant relies on mDNS / SSDP / UPnP for
+# device discovery. Host networking is what makes that work. With
+# bridged networking, auto-discovery breaks for many devices.
+#
+# This is Home Assistant Container, not Home Assistant OS: there is no
+# Supervisor and no add-on store. Companion services such as
+# Zigbee2MQTT, ESPHome, or Mosquitto run as separate containers.
+
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: homeassistant
+    restart: unless-stopped
+    # Host networking: Home Assistant listens on the host's port 8123
+    # directly, so there is no ports: section. Discovery (mDNS, SSDP,
+    # UPnP) only works reliably this way.
+    network_mode: host
+    # Privileged is needed for USB device passthrough (Zigbee / Z-Wave
+    # coordinators) and Bluetooth. If you use neither, you can remove
+    # it — but keep network_mode: host either way.
+    privileged: true
+    environment:
+      # The official image does NOT use PUID / PGID — those variables
+      # belong to the LinuxServer.io image only and do nothing here.
+      # The official image runs as root inside the container.
+      - TZ=${TZ:-Etc/UTC}
+    volumes:
+      # All configuration, automations, and history live here
+      - ${APPDATA_PATH:-/opt/appdata}/home-assistant/config:/config
+      - /etc/localtime:/etc/localtime:ro
+      # Optional: Bluetooth discovery via D-Bus. Uncomment if your
+      # host runs BlueZ and you want Bluetooth devices discovered:
+      # - /run/dbus:/run/dbus:ro
+    # Optional: pass a Zigbee / Z-Wave USB coordinator through by its
+    # stable /dev/serial/by-id/ path (not /dev/ttyUSB0, which can
+    # change across reboots). Uncomment and set your own path:
+    # devices:
+    #   - /dev/serial/by-id/usb-Your_Coordinator_ID:/dev/ttyUSB0
