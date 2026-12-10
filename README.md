@@ -23,6 +23,7 @@ Generic, ready-to-adapt Docker Compose templates for common homelab services, pu
 | [Calibre-Web Automated](stacks/calibre-web-automated/) | Ebook library with automatic ingest and conversion (Calibre-Web + Calibre) | 8083 |
 | [Audiobookshelf](stacks/audiobookshelf/) | Audiobook and podcast server with mobile apps and progress tracking | 3333 |
 | [Home Assistant](stacks/home-assistant/) | Local home-automation hub — devices, automations, and dashboards (Container install, host networking, no add-on store) | 8123 |
+| [Voice Assistant](stacks/voice-assistant/) | Fully local wake word, speech-to-text, and text-to-speech for Home Assistant Assist (Whisper + Piper + openWakeWord via Wyoming, no cloud, no API keys) | — (Wyoming 10300 / 10200 / 10400, localhost by default) |
 
 Most services carry the Watchtower opt-in label and update automatically if you run the Watchtower stack. **Nextcloud, Immich, and Home Assistant are the deliberate exceptions** — no label, because they need version-aware manual upgrades. Their READMEs explain why.
 
@@ -51,7 +52,7 @@ Then open the stack's web UI at `http://<your-host>:<port>` (Portainer uses `htt
 
 - **Nothing personal is hardcoded.** Paths, user/group IDs, timezone, and host ports all come from the stack's `.env` file.
 - `APPDATA_PATH` — where application configuration/data lives on your host (example: `/opt/appdata`)
-- `PUID` / `PGID` — the user/group the containers should run as (not applicable to Seerr, which always runs as UID 1000 — see its README)
+- `PUID` / `PGID` — the user/group the containers should run as (not applicable to Seerr, which always runs as UID 1000, or to Home Assistant and Voice Assistant, whose images ignore them — see their READMEs)
 - `TZ` — your timezone (example: `America/New_York`)
 - `restart: unless-stopped` on every service
 - Services include the label `com.centurylinklabs.watchtower.enable=true`. If you run the Watchtower template in its default opt-in mode, labeled containers update automatically. **Remove the label from any service you do not want auto-updated.**

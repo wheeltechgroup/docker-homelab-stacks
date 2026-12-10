@@ -1,0 +1,66 @@
+name: voice-assistant
+
+# Fully local voice for Home Assistant (Wyoming protocol):
+#   wyoming-whisper       speech-to-text   (port 10300)
+#   wyoming-piper         text-to-speech   (port 10200)
+#   wyoming-openwakeword  wake-word        (port 10400)
+#
+# This is a companion to the home-assistant stack in this repo, not a
+# replacement for it. Home Assistant itself is not included here.
+#
+# NOTE on networking: the home-assistant stack uses host networking,
+# so Home Assistant reaches these services at 127.0.0.1 on the same
+# host. That is why the ports below bind to localhost by default.
+# Wyoming has no authentication — do not expose these ports to the
+# internet, and only widen BIND_ADDRESS if Home Assistant runs on a
+# different machine on a trusted LAN (see README).
+#
+# NOTE on PUID / PGID: the rhasspy images do not use them. They are
+# deliberately absent here; adding them does nothing.
+
+services:
+  wyoming-whisper:
+    image: rhasspy/wyoming-whisper:latest
+    container_name: wyoming-whisper
+    restart: unless-stopped
+    command:
+      - --model
+      - ${WHISPER_MODEL:-tiny-int8}
+      - --language
+      - ${WHISPER_LANGUAGE:-en}
+    volumes:
+      # Downloaded speech-to-text models live here
+      - ${APPDATA_PATH:-/opt/appdata}/voice-assistant/whisper:/data
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${WHISPER_PORT:-10300}:10300"
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  wyoming-piper:
+    image: rhasspy/wyoming-piper:latest
+    container_name: wyoming-piper
+    restart: unless-stopped
+    command:
+      - --voice
+      - ${PIPER_VOICE:-en_US-lessac-medium}
+    volumes:
+      # Downloaded text-to-speech voices live here
+      - ${APPDATA_PATH:-/opt/appdata}/voice-assistant/piper:/data
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PIPER_PORT:-10200}:10200"
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  wyoming-openwakeword:
+    image: rhasspy/wyoming-openwakeword:latest
+    container_name: wyoming-openwakeword
+    restart: unless-stopped
+    command:
+      - --preload-model
+      - ${WAKE_WORD:-ok_nabu}
+    volumes:
+      - ${APPDATA_PATH:-/opt/appdata}/voice-assistant/openwakeword:/data
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${OPENWAKEWORD_PORT:-10400}:10400"
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"

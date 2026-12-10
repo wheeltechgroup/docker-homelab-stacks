@@ -43,7 +43,7 @@ If you use a USB coordinator, uncomment the `devices:` section in the compose fi
 Home Assistant can be the hub while another assistant does the talking:
 
 - **Alexa / Google via Home Assistant Cloud:** the official route. Voice understanding still goes through Amazon's / Google's cloud — Home Assistant only takes over once the command reaches it — but device control from Home Assistant onward can be local. Start with one device exposed, test it, then expose the rest in batches.
-- **Fully local voice:** run Home Assistant's own voice assistant (wake word + speech-to-text + text-to-speech) with a local satellite. That bypasses the cloud assistants entirely, but an Echo used that way stops being an Alexa.
+- **Fully local voice:** run Home Assistant's own voice assistant (wake word + speech-to-text + text-to-speech) with a local satellite. That bypasses the cloud assistants entirely, but an Echo used that way stops being an Alexa. The [Voice Assistant](../voice-assistant/) stack in this repo provides the local Whisper + Piper + openWakeWord services for exactly this.
 
 ## Security notes
 
