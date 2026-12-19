@@ -1,0 +1,66 @@
+name: tailscale
+
+# Remote access to your homelab with Tailscale — a mesh VPN built on
+# WireGuard. This container joins your tailnet as a subnet router: it
+# advertises your LAN subnet (TS_ROUTES), so any device on your tailnet
+# (phone, laptop) can reach your NAS and apps by their LAN IPs from
+# anywhere, as if it were at home.
+#
+# Split tunnel by default: only tailnet traffic and the advertised LAN
+# routes go through Tailscale. Everything else (normal web browsing)
+# stays on the device's regular connection. No port forwarding, no
+# public IP needed — it works behind NAT and CGNAT.
+#
+# This is inbound remote access, the opposite direction from the
+# Gluetun/Transmission stacks (outbound VPN for downloads). They
+# complement each other; run both if you want both.
+
+services:
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: tailscale
+    hostname: ${TS_HOSTNAME:-homelab-router}
+    restart: unless-stopped
+    # Kernel networking: Tailscale creates a real network interface in
+    # the container. Needs the TUN device plus NET_ADMIN/NET_RAW.
+    # If your host can't provide /dev/net/tun (some NAS systems),
+    # switch to userspace mode instead — see the README.
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    # Required to forward traffic between the tailnet and your LAN
+    # (subnet routing / exit node). Without these, the container
+    # refuses to start when TS_ROUTES is set.
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv6.conf.all.forwarding=1
+    environment:
+      - TZ=${TZ:-Etc/UTC}
+      # Auth key from the Tailscale admin console (Settings → Keys).
+      # Only needed for the first login — after that the node identity
+      # lives in the state volume below. See the README before
+      # generating one; the settings you pick matter.
+      - TS_AUTHKEY=${TS_AUTHKEY:-}
+      # Log in only if the stored state isn't authenticated yet, so
+      # restarts don't re-register the node as a new device.
+      - TS_AUTH_ONCE=true
+      - TS_STATE_DIR=/var/lib/tailscale
+      # false = kernel networking (recommended for a subnet router).
+      # The image default is userspace networking (true).
+      - TS_USERSPACE=false
+      # LAN subnet(s) to advertise to your tailnet, comma-separated.
+      # You must also approve the route in the admin console.
+      - TS_ROUTES=${TS_ROUTES:-192.168.1.0/24}
+      # Optional extra `tailscale up` flags, e.g.
+      # --advertise-exit-node (full tunnel) or --accept-dns=false
+      - TS_EXTRA_ARGS=${TS_EXTRA_ARGS:-}
+    volumes:
+      # Node identity/state. Keep this — losing it means the container
+      # re-registers as a brand-new device on next start.
+      - ${APPDATA_PATH:-/opt/appdata}/tailscale:/var/lib/tailscale
+    # No ports: published — Tailscale needs no inbound ports and no
+    # port forwarding. That's the point.
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"

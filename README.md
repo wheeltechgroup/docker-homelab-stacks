@@ -24,6 +24,7 @@ Generic, ready-to-adapt Docker Compose templates for common homelab services, pu
 | [Audiobookshelf](stacks/audiobookshelf/) | Audiobook and podcast server with mobile apps and progress tracking | 3333 |
 | [Home Assistant](stacks/home-assistant/) | Local home-automation hub — devices, automations, and dashboards (Container install, host networking, no add-on store) | 8123 |
 | [Voice Assistant](stacks/voice-assistant/) | Fully local wake word, speech-to-text, and text-to-speech for Home Assistant Assist (Whisper + Piper + openWakeWord via Wyoming, no cloud, no API keys) | — (Wyoming 10300 / 10200 / 10400, localhost by default) |
+| [Tailscale](stacks/tailscale/) | Mesh VPN remote access — subnet router to reach your LAN and apps from anywhere, no port forwarding (split tunnel by default) | — (no UI) |
 
 Most services carry the Watchtower opt-in label and update automatically if you run the Watchtower stack. **Nextcloud, Immich, and Home Assistant are the deliberate exceptions** — no label, because they need version-aware manual upgrades. Their READMEs explain why.
 
@@ -52,7 +53,7 @@ Then open the stack's web UI at `http://<your-host>:<port>` (Portainer uses `htt
 
 - **Nothing personal is hardcoded.** Paths, user/group IDs, timezone, and host ports all come from the stack's `.env` file.
 - `APPDATA_PATH` — where application configuration/data lives on your host (example: `/opt/appdata`)
-- `PUID` / `PGID` — the user/group the containers should run as (not applicable to Seerr, which always runs as UID 1000, or to Home Assistant and Voice Assistant, whose images ignore them — see their READMEs)
+- `PUID` / `PGID` — the user/group the containers should run as (not applicable to Seerr, which always runs as UID 1000, to Home Assistant and Voice Assistant, whose images ignore them, or to Tailscale, which runs as root for `NET_ADMIN` — see their READMEs)
 - `TZ` — your timezone (example: `America/New_York`)
 - `restart: unless-stopped` on every service
 - Services include the label `com.centurylinklabs.watchtower.enable=true`. If you run the Watchtower template in its default opt-in mode, labeled containers update automatically. **Remove the label from any service you do not want auto-updated.**
@@ -60,7 +61,7 @@ Then open the stack's web UI at `http://<your-host>:<port>` (Portainer uses `htt
 
 ## Security notes — read this
 
-- Several of these tools are powerful. **Portainer and Watchtower mount the Docker socket, which is effectively root access to the host.** Only run them on a trusted network, never expose them directly to the internet, and put a properly secured reverse proxy or VPN in front of any remote access.
+- Several of these tools are powerful. **Portainer and Watchtower mount the Docker socket, which is effectively root access to the host.** Only run them on a trusted network, never expose them directly to the internet, and put a properly secured reverse proxy or VPN in front of any remote access (the [Tailscale stack](stacks/tailscale/) is one way).
 - The default port bindings publish on all host interfaces so the templates work out of the box on a LAN. If your host is not on a trusted network, bind ports to localhost instead (for example `127.0.0.1:7878:7878`) and access them through a reverse proxy or VPN.
 - UpSnap uses host networking because Wake-on-LAN broadcasts require it. Keep it on your LAN only.
 - Never commit a real `.env` file or any file containing passwords, API keys, or tokens. The included `.gitignore` already excludes `.env`.
