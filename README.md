@@ -2,6 +2,8 @@
 
 Generic, ready-to-adapt Docker Compose templates for common homelab services, published by [Wheel Tech Group](https://wheeltechgroup.us). These are **templates, not anyone's production configuration** — every path, port, and setting is a variable or a placeholder for you to set.
 
+New to self-hosting? Start with the free [Self-Hosted Exit Checklist](https://wheeltechgroup.us/checklist.html) — what to replace first, safe setup order, and the backup rules to follow before cancelling any subscription.
+
 ## Stacks included
 
 | Stack | What it does | Web UI port (default) |
