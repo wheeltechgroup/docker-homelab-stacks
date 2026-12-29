@@ -4,6 +4,8 @@ Generic, ready-to-adapt Docker Compose templates for common homelab services, pu
 
 New to self-hosting? Start with the free [Self-Hosted Exit Checklist](https://wheeltechgroup.us/checklist.html) — what to replace first, safe setup order, and the backup rules to follow before cancelling any subscription.
 
+Homelab & self-hosting tips: [Instagram @wheeltechgroup](https://www.instagram.com/wheeltechgroup/) · [YouTube @WheelTechGroup](https://www.youtube.com/@WheelTechGroup) · [Pinterest @wheeltechgroup](https://www.pinterest.com/wheeltechgroup/) — kits and templates in our [Etsy shop](https://www.etsy.com/shop/WheelTechGroup).
+
 ## Stacks included
 
 | Stack | What it does | Web UI port (default) |
